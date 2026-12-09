@@ -6,7 +6,7 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 
 **Demo video:** _link will be added here (Google Drive)._
 
-## Tea
+## Team
 
 | Name | Role |
 |------|------|
