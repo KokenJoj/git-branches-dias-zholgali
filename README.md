@@ -17,7 +17,7 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 
 ## What the app does
 
-- **M1 Login** — email and password (Firebase Auth); each user sees only their own greenhouse.
+- **M1 Login** — email and password (Firebase Auth); each user sees only their own greenhous.
 - **M2 Dashboard** — air temperature, humidity, soil moisture, light, live from Firestore.
 - **M3 Control** — irrigation, ventilation, lighting with "Saved" confirmation.
 - **M4 Modes** — Manual and Automatic. Automatic waters below the lower soil limit and stops at the upper one; vents open above the temperature limit and close 4 °C below it.
