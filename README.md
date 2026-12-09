@@ -1,4 +1,4 @@
-# GreenWeeken
+# GreenWeekend
 
 GreenWeekend helps week dacha owners keep their greenhouse healthy between Friday and Sunday visits.
 
