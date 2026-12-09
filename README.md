@@ -36,7 +36,7 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 
 The APK is a debug build made by GitHub Actions on every push to the `greenweekend` branch (`.github/workflows/android-apk.yml`). Tags `week5`, `week6` have their own release with the APK.
 
-## Run from sourck
+## Run from source
 
 Requirements: Node.js 20+ (22 recommended). For Android also Android Studio with JDK 21.
 
