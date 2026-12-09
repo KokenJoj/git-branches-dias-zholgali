@@ -32,10 +32,15 @@ const greenhouseListeners = new Set<GreenhouseListener>();
 function mapAuthError(error: unknown): never {
   const code = typeof error === "object" && error && "code" in error ? String((error as { code: string }).code) : "";
   if (code.includes("email-already-in-use")) throw new ServiceError("email-taken", "An account with this email already exists.");
-  if (code.includes("user-not-found") || code.includes("invalid-credential") || code.includes("invalid-login-credentials")) {
+  // One message for an unknown email and a wrong password, so the app never tells which emails have accounts.
+  if (
+    code.includes("user-not-found") ||
+    code.includes("wrong-password") ||
+    code.includes("invalid-credential") ||
+    code.includes("invalid-login-credentials")
+  ) {
     throw new ServiceError("wrong-password", "Incorrect email or password.");
   }
-  if (code.includes("wrong-password")) throw new ServiceError("wrong-password", "Incorrect password");
   if (code.includes("invalid-email")) throw new ServiceError("invalid", "Enter a valid email.");
   if (code.includes("weak-password")) throw new ServiceError("invalid", "Password must be at least 6 characters.");
   if (code.includes("network-request-failed")) throw new ServiceError("offline", "No internet connection. Try again when you are online.");
