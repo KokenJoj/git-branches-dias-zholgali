@@ -1,6 +1,6 @@
 # GreenWeekend
 
-GreenWeekend helps weekend dacha owners keep their greenhouse healthy between Friday and Sunday visits.
+GreenWeekend helps week dacha owners keep their greenhouse healthy between Friday and Sunday visits.
 
 **Download the Android app:** [GreenWeekend.apk (latest build)](https://github.com/KokenJoj/git-branches-dias-zholgali/releases/download/latest-apk/GreenWeekend.apk) · [all releases](https://github.com/KokenJoj/git-branches-dias-zholgali/releases)
 
