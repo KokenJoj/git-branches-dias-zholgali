@@ -34,7 +34,7 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 2. Open the file. If Android asks, allow "Install unknown apps" for your browser or file manager.
 3. Open GreenWeekend, sign up with email and password, then pair the greenhouse with code **`DW-12`**.
 
-The APK is a debug build made by GitHub Actions on every push to the `greenweekend` branch (`.github/workflows/android-apk.yml`). Tags `week5`, `week6` have their own release with the APK.
+The APK is a debug build made by GitHub Actions on every push to the `greenweekend` branch (`.github/workflows/android-apk.yml`). Tags `week6`, `week6` have their own release with the APK.
 
 ## Run from source
 
