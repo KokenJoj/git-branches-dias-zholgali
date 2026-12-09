@@ -87,10 +87,10 @@ export function Field({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
   return (
-    <label className="grid gap-2">
+    <label className="grid min-w-0 gap-2">
       <span className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">{label}</span>
       <input
-        className={`h-12 rounded-[12px] border bg-card px-3 text-[16px] text-ink outline-none ${error ? "border-terracotta" : "border-hairline focus:border-forest"}`}
+        className={`h-12 w-full min-w-0 rounded-[12px] border bg-card px-3 text-[16px] text-ink outline-none ${error ? "border-terracotta" : "border-hairline focus:border-forest"}`}
         aria-invalid={error ? true : undefined}
         {...props}
       />

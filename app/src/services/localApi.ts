@@ -50,8 +50,8 @@ export const localApi: GreenWeekendApi = {
     await wait();
     const email = normalize(input.email);
     const user = data.users.find((item) => item.email === email);
-    if (!user) throw new ServiceError("user-not-found", "No account for this email.");
-    if (user.password !== input.password) throw new ServiceError("wrong-password", "Incorrect password");
+    if (!user) throw new ServiceError("user-not-found", "Incorrect email or password.");
+    if (user.password !== input.password) throw new ServiceError("wrong-password", "Incorrect email or password.");
     const next = { ...data, sessionUserId: user.id };
     this.persist(next);
     return next;

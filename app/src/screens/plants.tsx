@@ -43,7 +43,7 @@ export function PlantsHome() {
         </Card>
         <Card onClick={() => navigate("/diary")}>
           <p className="text-[15px] font-semibold">Photo diary</p>
-          <p className="mt-1 text-[13px] text-muted">{greenhouse?.photos.length ? `${greenhouse.photos.length} photos` : "Add a photo and tag how the plant looks."}</p>
+          <p className="mt-1 text-[13px] text-muted">{greenhouse?.photos.length ? `${greenhouse.photos.length} photo${greenhouse.photos.length === 1 ? "" : "s"}` : "Add a photo and tag how the plant looks."}</p>
         </Card>
       </div>
     </div>
