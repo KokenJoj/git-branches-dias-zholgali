@@ -28,7 +28,7 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 - **Plant Guide** (our extra feature) — crop handbook, season calendar, reminders, harvest estimate, photo diary. Saved in Firestore.
 - **Track** — simple for beginners (plain tips and alerts) and water saving (no watering above the soil limit).
 
-## Install the APk
+## Install the APK
 
 1. Open the APK link above on an Android phone (Android 6 or newer) and download `GreenWeekend.apk`.
 2. Open the file. If Android asks, allow "Install unknown apps" for your browser or file manager.
