@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GreenWeekend</string>
+    <string name="title_activity_main">GreenWeekend</string>
+    <string name="package_name">kz.greenweekend.app</string>
+    <string name="custom_url_scheme">kz.greenweekend.app</string>
+</resources>

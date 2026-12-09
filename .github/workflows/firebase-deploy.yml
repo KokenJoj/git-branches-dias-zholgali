@@ -1,0 +1,53 @@
+name: Firestore rules
+
+# Deploys firestore.rules when they change. Needs two repository secrets:
+#   FIREBASE_SERVICE_ACCOUNT - JSON key of a service account with the "Firebase Rules Admin" role
+#   VITE_FIREBASE_PROJECT_ID - the Firebase project id (also used by the APK build)
+# Without them the job is skipped; rules can be deployed by hand (see README).
+
+on:
+  push:
+    branches: [greenweekend]
+    paths:
+      - firestore.rules
+      - firebase.json
+      - .github/workflows/firebase-deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        id: check
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::FIREBASE_SERVICE_ACCOUNT is not set, so rules are not deployed from CI."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip == 'false'
+        with:
+          node-version: 22
+
+      - name: Deploy Firestore rules
+        if: steps.check.outputs.skip == 'false'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+        run: |
+          key="$RUNNER_TEMP/service-account.json"
+          printf '%s' "$SERVICE_ACCOUNT" > "$key"
+          export GOOGLE_APPLICATION_CREDENTIALS="$key"
+          npx -y firebase-tools@15 deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive
+          rm -f "$key"

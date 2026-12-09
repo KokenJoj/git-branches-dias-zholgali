@@ -1,0 +1,101 @@
+name: Android APK
+
+# Builds GreenWeekend.apk with Capacitor on every push to the greenweekend branch
+# and on week tags, then publishes it on the Releases page ("Latest APK").
+# The Firebase web config comes from the 6 VITE_FIREBASE_* repository secrets;
+# it is written to app/.env only inside the runner and never committed.
+
+on:
+  push:
+    branches: [greenweekend]
+    tags: ["week*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Write Firebase config from repository secrets
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+        run: |
+          missing=""
+          : > .env
+          for key in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID \
+                     VITE_FIREBASE_STORAGE_BUCKET VITE_FIREBASE_MESSAGING_SENDER_ID VITE_FIREBASE_APP_ID; do
+            value="${!key}"
+            if [ -z "$value" ]; then missing="$missing $key"; fi
+            printf '%s=%s\n' "$key" "$value" >> .env
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. Add them in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Name the APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ../GreenWeekend.apk
+          rm -f .env
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GreenWeekend-apk
+          path: GreenWeekend.apk
+          retention-days: 30
+
+      - name: Publish on the Releases page
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="GreenWeekend Android app built from ${GITHUB_SHA::7}. Install: download GreenWeekend.apk on the phone, open it, allow installs from this source."
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            gh release create "$GITHUB_REF_NAME" GreenWeekend.apk --title "GreenWeekend $GITHUB_REF_NAME" --notes "$notes" \
+              || gh release upload "$GITHUB_REF_NAME" GreenWeekend.apk --clobber
+          else
+            gh release delete latest-apk --cleanup-tag --yes || true
+            gh release create latest-apk GreenWeekend.apk --title "Latest APK" --notes "$notes" --target "$GITHUB_SHA" --latest
+          fi
