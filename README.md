@@ -92,7 +92,7 @@ Open Firestore → `greenhouses` → your user id and edit fields by hand, for e
 - Photos are stored inside the greenhouse document (Firestore allows 1 MiB per document): each photo is reduced to 800 px JPEG, at most about 80 KB, and the diary keeps 6 photos.
 - One account = one greenhouse. Family members share an account to see the same greenhouse.
 - Readings come from the database (test data and console edits); there are no real sensors in this project.
-- The APK is a debug build (not signed for Google Play).
+- The APK is a debug build (not signed for Google Play App).
 
 ## Structure
 
