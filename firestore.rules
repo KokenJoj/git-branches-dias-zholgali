@@ -1,12 +1,44 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Same limits as app/src/lib/thresholds.ts. The app already rejects bad values
+    // (for example -50 %); this is the second line of defence on the server.
+    function validThresholds(t) {
+      return t is map
+        && t.get('minSoil', 30) is number && t.get('maxSoil', 45) is number
+        && t.get('minSoil', 30) >= 0 && t.get('maxSoil', 45) <= 100
+        && t.get('minSoil', 30) < t.get('maxSoil', 45)
+        && t.get('minTempC', 10) is number && t.get('maxTempC', 30) is number
+        && t.get('minTempC', 10) >= -20 && t.get('maxTempC', 30) <= 60
+        && t.get('minTempC', 10) + 4 < t.get('maxTempC', 30)
+        && t.get('minHumidity', 40) is number && t.get('maxHumidity', 85) is number
+        && t.get('minHumidity', 40) >= 0 && t.get('maxHumidity', 85) <= 100
+        && t.get('minHumidity', 40) < t.get('maxHumidity', 85)
+        && t.get('minLightKlx', 2) is number
+        && t.get('minLightKlx', 2) >= 0 && t.get('minLightKlx', 2) <= 150;
+    }
+
+    // Only check thresholds when this write changes them, so a value typed by hand
+    // in the console never blocks device switches.
+    function thresholdsOk() {
+      return !('thresholds' in request.resource.data)
+        || (resource != null && 'thresholds' in resource.data
+            && request.resource.data.thresholds == resource.data.thresholds)
+        || validThresholds(request.resource.data.thresholds);
+    }
+
+    // Each user reads and writes only their own profile and greenhouse.
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if signedInAs(userId);
     }
 
     match /greenhouses/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, delete: if signedInAs(userId);
+      allow create, update: if signedInAs(userId) && thresholdsOk();
     }
   }
 }
