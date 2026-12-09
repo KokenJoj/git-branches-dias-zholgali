@@ -11,7 +11,7 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 | Name | Role |
 |------|------|
 | Zholgali Dias | Team lead, control and automation |
-| Basiev David | Design (Figma, app logo, style) |
+| Basiev David | Design (Figma, logo, style) |
 | Umbetalieva Adelya | Data and Firebase |
 | Marat Gaukhar | Plant Guide, charts, documents |
 
