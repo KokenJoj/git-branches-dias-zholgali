@@ -51,7 +51,7 @@ npm run android:open      # build, copy to the Android project and open Android 
 
 Without `.env` the app runs in a local demo mode (data in the browser only).
 
-### Firebase setup
+### Firebase setuh
 
 1. Firebase console → create a project → add a **Web app** → copy its config.
 2. Authentication → Sign-in method → enable **Email/Password**.
