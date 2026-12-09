@@ -15,7 +15,7 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 | Umbetalieva Adelya | Data and Firebase |
 | Marat Gaukhar | Plant Guide, charts, documents |
 
-## What the app does
+## What the app do
 
 - **M1 Login** — email and password (Firebase Auth); each user sees only their own greenhouse.
 - **M2 Dashboard** — air temperature, humidity, soil moisture, light, live from Firestore.
