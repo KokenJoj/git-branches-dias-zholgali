@@ -10,10 +10,13 @@ import type { Greenhouse, MetricKey } from "../types";
 import { useSession, useStore } from "../store/useStore";
 import { chartSpecs } from "./history";
 
-type Status = "ok" | "low" | "high";
+type Status = "ok" | "low" | "high" | "none";
 
 function metricStatus(greenhouse: Greenhouse, key: MetricKey): Status {
   const { metrics: m, thresholds: t } = greenhouse;
+  const value = key === "temp" ? m.airTempC : key === "soil" ? m.soilMoisture : key === "humidity" ? m.humidity : m.lightKlx;
+  // A missing or non-numeric reading has no state; it is shown as "—".
+  if (!Number.isFinite(value)) return "none";
   if (key === "temp") return m.airTempC > t.maxTempC ? "high" : m.airTempC < t.minTempC ? "low" : "ok";
   if (key === "soil") return m.soilMoisture < t.minSoil ? "low" : m.soilMoisture > 95 ? "high" : "ok";
   if (key === "humidity") return m.humidity > t.maxHumidity ? "high" : m.humidity < t.minHumidity ? "low" : "ok";
@@ -24,6 +27,7 @@ const statusCopy: Record<Status, { label: string; className: string }> = {
   ok: { label: "OK", className: "bg-ok/10 text-ok" },
   low: { label: "Low", className: "bg-terracotta/10 text-terracotta" },
   high: { label: "High", className: "bg-terracotta/10 text-terracotta" },
+  none: { label: "No data", className: "bg-mint text-muted" },
 };
 
 /** Beginner tip for today, tied to the water-saving direction of the project. */
