@@ -2,7 +2,8 @@ import type { PersistedData } from "../types";
 import { emptyData } from "../types";
 import { ServiceError, type GreenWeekendApi, type SignInInput, type SignUpInput } from "./types";
 
-const KEY = "greenweekend.v1";
+// Demo mode without Firebase (no app/.env). v2: thresholds and alerts changed shape in week 5.
+const KEY = "greenweekend.v2";
 
 function wait(ms = 280) {
   return new Promise((resolve) => setTimeout(resolve, ms));

@@ -145,14 +145,12 @@ export function PairScreen() {
   }
 
   return (
-    <PhoneFrame>
-    <form onSubmit={submit} className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-5 pt-2 pb-10">
+    <form onSubmit={submit} className="grid content-start gap-5 px-5 pt-2 pb-10">
       <ScreenHeader eyebrow="Greenhouse access" title="Pair controller" back />
-      <p className="text-[13px] leading-[18px] text-muted">The code is on the white controller box inside the greenhouse.</p>
-      <Field label="Greenhouse name" value={name} onChange={(event) => setName(event.target.value)} />
-      <Field label="Pairing code" value={code} onChange={(event) => setCode(event.target.value)} placeholder="DW-12" error={error} autoCapitalize="characters" />
+      <p className="text-[13px] leading-[18px] text-muted">The code is on the white controller box inside the greenhouse. The demo controller uses DW-12.</p>
+      <Field label="Greenhouse name" value={name} maxLength={40} onChange={(event) => setName(event.target.value)} />
+      <Field label="Pairing code" value={code} onChange={(event) => { setCode(event.target.value); setError(""); }} placeholder="DW-12" error={error} autoCapitalize="characters" />
       <Button type="submit" disabled={busy}>{busy ? "Pairing…" : "Pair greenhouse"}</Button>
     </form>
-    </PhoneFrame>
   );
 }

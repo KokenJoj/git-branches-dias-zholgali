@@ -6,14 +6,24 @@ import {
   updateProfile,
   type User,
 } from "firebase/auth";
-import { deleteDoc, doc, getDoc, onSnapshot, setDoc } from "firebase/firestore";
+import { deleteDoc, doc, getDoc, onSnapshot, setDoc, updateDoc } from "firebase/firestore";
 import type { Greenhouse, PersistedData, UserRecord } from "../types";
 import { emptyData } from "../types";
 import { getFirebase, isFirebaseConfigured } from "./firebaseApp";
 import { buildSeedGreenhouse, firestoreToGreenhouse, greenhouseToFirestore } from "./greenhouseMapper";
 import { ServiceError, type GreenWeekendApi, type SignInInput, type SignUpInput } from "./types";
 
-type GreenhouseListener = (greenhouse: Greenhouse | null) => void;
+/** One greenhouse snapshot as the screens need it. */
+export interface GreenhouseSnapshot {
+  greenhouse: Greenhouse | null;
+  /** Data came from the offline cache, not from the server. */
+  fromCache: boolean;
+  /** Our own write that the server has not confirmed yet. */
+  hasPendingWrites: boolean;
+  thresholdsRepaired: boolean;
+}
+
+type GreenhouseListener = (snapshot: GreenhouseSnapshot) => void;
 
 let authReady: Promise<User | null> | null = null;
 let unsubscribeGreenhouse: (() => void) | null = null;
@@ -22,12 +32,14 @@ const greenhouseListeners = new Set<GreenhouseListener>();
 function mapAuthError(error: unknown): never {
   const code = typeof error === "object" && error && "code" in error ? String((error as { code: string }).code) : "";
   if (code.includes("email-already-in-use")) throw new ServiceError("email-taken", "An account with this email already exists.");
-  if (code.includes("user-not-found") || code.includes("invalid-credential")) {
+  if (code.includes("user-not-found") || code.includes("invalid-credential") || code.includes("invalid-login-credentials")) {
     throw new ServiceError("wrong-password", "Incorrect email or password.");
   }
   if (code.includes("wrong-password")) throw new ServiceError("wrong-password", "Incorrect password");
   if (code.includes("invalid-email")) throw new ServiceError("invalid", "Enter a valid email.");
   if (code.includes("weak-password")) throw new ServiceError("invalid", "Password must be at least 6 characters.");
+  if (code.includes("network-request-failed")) throw new ServiceError("offline", "No internet connection. Try again when you are online.");
+  if (code.includes("too-many-requests")) throw new ServiceError("invalid", "Too many attempts. Wait a minute and try again.");
   throw new ServiceError("invalid", "Firebase request failed.");
 }
 
@@ -64,15 +76,11 @@ function userRef(uid: string) {
 async function readGreenhouse(uid: string) {
   const snap = await getDoc(greenhouseRef(uid));
   if (!snap.exists()) return null;
-  return firestoreToGreenhouse(snap.data() as Record<string, unknown>);
+  return firestoreToGreenhouse(snap.data() as Record<string, unknown>).greenhouse;
 }
 
-async function writeGreenhouse(uid: string, greenhouse: Greenhouse) {
-  await setDoc(greenhouseRef(uid), greenhouseToFirestore(greenhouse), { merge: true });
-}
-
-function notifyGreenhouse(greenhouse: Greenhouse | null) {
-  for (const listener of greenhouseListeners) listener(greenhouse);
+function notifyGreenhouse(snapshot: GreenhouseSnapshot) {
+  for (const listener of greenhouseListeners) listener(snapshot);
 }
 
 export function subscribeGreenhouse(listener: GreenhouseListener) {
@@ -80,30 +88,59 @@ export function subscribeGreenhouse(listener: GreenhouseListener) {
   return () => greenhouseListeners.delete(listener);
 }
 
+/**
+ * Live sync (M2): Firestore pushes every change of greenhouses/{uid} to the app,
+ * including edits made by hand in the Firebase console. No refresh needed.
+ */
 export function watchUserGreenhouse(uid: string | null) {
   unsubscribeGreenhouse?.();
   unsubscribeGreenhouse = null;
   if (!uid) {
-    notifyGreenhouse(null);
+    notifyGreenhouse({ greenhouse: null, fromCache: false, hasPendingWrites: false, thresholdsRepaired: false });
     return;
   }
   unsubscribeGreenhouse = onSnapshot(
     greenhouseRef(uid),
+    { includeMetadataChanges: true },
     (snap) => {
+      const meta = { fromCache: snap.metadata.fromCache, hasPendingWrites: snap.metadata.hasPendingWrites };
       if (!snap.exists()) {
-        notifyGreenhouse(null);
+        notifyGreenhouse({ greenhouse: null, ...meta, thresholdsRepaired: false });
         return;
       }
-      notifyGreenhouse(firestoreToGreenhouse(snap.data() as Record<string, unknown>));
+      const mapped = firestoreToGreenhouse(snap.data() as Record<string, unknown>);
+      notifyGreenhouse({ greenhouse: mapped.greenhouse, ...meta, thresholdsRepaired: mapped.thresholdsRepaired });
     },
-    () => {},
+    () => {
+      // Permission errors (e.g. signed out elsewhere). Network loss does not end up here:
+      // Firestore keeps serving the cache and reconnects by itself.
+      notifyGreenhouse({ greenhouse: null, fromCache: true, hasPendingWrites: false, thresholdsRepaired: false });
+    },
   );
 }
 
+/**
+ * Writes only the given fields (dot paths such as "devices.irrigation").
+ * Resolves when the server has confirmed the write.
+ */
+export async function updateGreenhouseFields(uid: string, fields: Record<string, unknown>) {
+  await updateDoc(greenhouseRef(uid), fields);
+}
+
 async function buildSession(user: User): Promise<PersistedData> {
-  const profile = await getDoc(userRef(user.uid));
-  const name = profile.exists() ? String((profile.data() as { name?: string }).name || user.displayName || "Grower") : user.displayName || "Grower";
-  const greenhouse = await readGreenhouse(user.uid);
+  let name = user.displayName || "Grower";
+  try {
+    const profile = await getDoc(userRef(user.uid));
+    if (profile.exists()) name = String((profile.data() as { name?: string }).name || name);
+  } catch {
+    // Offline and not cached yet: the display name is enough.
+  }
+  let greenhouse: Greenhouse | null = null;
+  try {
+    greenhouse = await readGreenhouse(user.uid);
+  } catch {
+    // The live listener fills it in from the cache or once the connection returns.
+  }
   return {
     ...emptyData(),
     users: [toUserRecord(user, name)],
@@ -121,12 +158,8 @@ export const firebaseApi: GreenWeekendApi = {
     return emptyData();
   },
 
-  persist(data) {
-    const uid = data.sessionUserId;
-    if (!uid) return;
-    const greenhouse = data.greenhouses[uid];
-    if (!greenhouse) return;
-    void writeGreenhouse(uid, greenhouse).catch(() => {});
+  persist() {
+    // Firebase mode writes field patches through updateGreenhouseFields instead.
   },
 
   async signUp(_data, input: SignUpInput) {
@@ -159,7 +192,7 @@ export const firebaseApi: GreenWeekendApi = {
     }
   },
 
-  async signOut(_data) {
+  async signOut() {
     const { auth } = getFirebase();
     watchUserGreenhouse(null);
     await firebaseSignOut(auth);
@@ -167,20 +200,30 @@ export const firebaseApi: GreenWeekendApi = {
   },
 };
 
+/**
+ * App start: restores the saved login (works offline) and opens the live
+ * listener. It does not wait for the server, so the app opens at once; the
+ * greenhouse arrives through the listener, from the offline cache first.
+ */
 export async function bootstrapFirebaseSession(): Promise<PersistedData> {
   if (!isFirebaseConfigured()) return emptyData();
   const user = await waitForAuth();
   if (!user) return emptyData();
-  const session = await buildSession(user);
   watchUserGreenhouse(user.uid);
-  return session;
+  return {
+    ...emptyData(),
+    users: [toUserRecord(user)],
+    sessionUserId: user.uid,
+    online: typeof navigator === "undefined" ? true : navigator.onLine,
+  };
 }
 
+/** Pairing with code DW-12 creates the greenhouse document with test data (7 days of history). */
 export async function ensureSeedGreenhouse(uid: string, name: string, code: string) {
   const existing = await readGreenhouse(uid);
   if (existing) return existing;
   const seeded = buildSeedGreenhouse(name, code);
-  await writeGreenhouse(uid, seeded);
+  await setDoc(greenhouseRef(uid), greenhouseToFirestore(seeded));
   return seeded;
 }
 

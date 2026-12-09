@@ -13,7 +13,10 @@ export {
   ensureSeedGreenhouse,
   removeGreenhouse,
   subscribeGreenhouse,
+  updateGreenhouseFields,
   watchUserGreenhouse,
 } from "./firebaseApi";
+export type { GreenhouseSnapshot } from "./firebaseApi";
+export { MAX_PHOTOS, MAX_PHOTO_CHARS } from "./greenhouseMapper";
 export { ServiceError } from "./types";
 export type { GreenWeekendApi, SignInInput, SignUpInput } from "./types";

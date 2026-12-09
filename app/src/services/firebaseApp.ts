@@ -1,6 +1,6 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
-import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import { browserLocalPersistence, indexedDBLocalPersistence, initializeAuth, type Auth } from "firebase/auth";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, type Firestore } from "firebase/firestore";
 
 export type FirebaseConfig = {
   apiKey: string;
@@ -39,8 +39,12 @@ export function getFirebase() {
   }
   if (!app) {
     app = getApps()[0] ?? initializeApp(config);
-    auth = getAuth(app);
-    db = getFirestore(app);
+    // initializeAuth (not getAuth) avoids loading the popup/redirect helpers,
+    // which hang inside the Android WebView. The session survives restarts.
+    auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+    // Offline cache: the last synced greenhouse is shown when the phone has no internet,
+    // and queued writes are sent once the connection returns.
+    db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
   }
   return { app, auth: auth!, db: db! };
 }
