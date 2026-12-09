@@ -4,6 +4,7 @@ import { Button, Card, EmptyState, Field, Pill, ScreenHeader, Segmented, Sheet }
 import { cropMap, crops, months, photoStatuses, reminderKinds, seasons, type MonthGuide } from "../data/content";
 import { formatBand } from "../lib/format";
 import type { CropId, PhotoStatus, ReminderKind, Unit } from "../types";
+import { MAX_PHOTOS, MAX_PHOTO_CHARS } from "../services";
 import { useSession, useStore } from "../store/useStore";
 
 export function PlantsHome() {
@@ -123,7 +124,7 @@ export function CalendarScreen() {
         <Button
           disabled={!greenhouse || added}
           onClick={() => {
-            addReminder({ title: month.plant, kind: "planting", when: month.name });
+            void addReminder({ title: month.plant, kind: "planting", when: month.name }).catch(() => undefined);
             setAdded(true);
           }}
         >
@@ -185,7 +186,7 @@ export function RemindersScreen() {
               role="checkbox"
               aria-checked={item.done}
               aria-label={item.title}
-              onClick={() => toggleReminder(item.id)}
+              onClick={() => { void toggleReminder(item.id).catch(() => undefined); }}
               className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-[8px] border ${item.done ? "border-forest bg-forest text-white" : "border-hairline bg-card"}`}
             >
               {item.done ? "✓" : ""}
@@ -210,7 +211,7 @@ export function RemindersScreen() {
                 setError("Add a short reminder.");
                 return;
               }
-              addReminder({ title: title.trim(), kind, when: when.trim() || "Every weekend" });
+              void addReminder({ title: title.trim().slice(0, 120), kind, when: when.trim().slice(0, 60) || "Every weekend" }).catch(() => undefined);
               setOpen(false);
               setTitle("");
               setError("");
@@ -262,7 +263,7 @@ export function HarvestScreen() {
         <Button
           disabled={!greenhouse || count < 1}
           onClick={() => {
-            saveEstimate({ cropId, plants: count, at: Date.now() });
+            void saveEstimate({ cropId, plants: Math.min(count, 10000), at: Date.now() }).catch(() => undefined);
             setSaved(true);
           }}
         >
@@ -274,29 +275,46 @@ export function HarvestScreen() {
   );
 }
 
-async function compress(file: File) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 960 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const context = canvas.getContext("2d");
-  if (!context) return fileToData(file);
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.72);
-}
-
-function fileToData(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
+function loadImage(file: File) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(image);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("unreadable"));
+    };
+    image.src = url;
   });
 }
 
+/**
+ * Photos are stored inside the greenhouse document, and a Firestore document
+ * can hold at most 1 MiB. Each photo is scaled to 800 px and saved as JPEG
+ * (quality 0.7), then shrunk further until it fits MAX_PHOTO_CHARS (~80 KB).
+ */
+async function compress(file: File) {
+  const image = await loadImage(file);
+  const attempts: [number, number][] = [[800, 0.7], [800, 0.6], [640, 0.6], [640, 0.5], [480, 0.5], [360, 0.45]];
+  for (const [edge, quality] of attempts) {
+    const scale = Math.min(1, edge / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) break;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const data = canvas.toDataURL("image/jpeg", quality);
+    if (data.length <= MAX_PHOTO_CHARS) return data;
+  }
+  throw new Error("too-large");
+}
+
 export function DiaryScreen() {
-  const { user, greenhouse } = useSession();
+  const { user, greenhouse, online } = useSession();
   const addPhoto = useStore((state) => state.addPhoto);
   const deletePhoto = useStore((state) => state.deletePhoto);
   const [filter, setFilter] = useState<PhotoStatus | "all">("all");
@@ -306,7 +324,9 @@ export function DiaryScreen() {
   const [note, setNote] = useState("");
   const [image, setImage] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+
   if (!user) return <Navigate to="/signin" replace />;
   if (!greenhouse) {
     return (
@@ -318,6 +338,7 @@ export function DiaryScreen() {
   }
   const photos = greenhouse.photos.filter((photo) => filter === "all" || photo.status === filter);
   const current = greenhouse.photos.find((photo) => photo.id === selected);
+  const full = greenhouse.photos.length >= MAX_PHOTOS;
   return (
     <div className="px-5 pt-2 pb-8">
       <ScreenHeader eyebrow="Photo diary" title="Diary" back />
@@ -345,24 +366,36 @@ export function DiaryScreen() {
         </div>
       )}
       <div className="mt-4">
-        <Button onClick={() => setOpen(true)}>Add photo</Button>
+        <Button disabled={full} onClick={() => setOpen(true)}>Add photo</Button>
+        <p className="mt-2 text-[13px] text-muted">
+          {full
+            ? `The diary keeps ${MAX_PHOTOS} photos. Remove an old one to add a new photo.`
+            : `${greenhouse.photos.length} of ${MAX_PHOTOS} photos. Photos are made smaller so they sync quickly.`}
+        </p>
       </div>
       {open ? (
         <Sheet title="Add photo entry" onClose={() => setOpen(false)}>
           <form
             className="grid gap-4"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault();
               if (!image) {
                 setError("Add a photo first.");
                 return;
               }
-              addPhoto({ cropId, status, note: note.trim(), image });
-              setOpen(false);
-              setImage("");
-              setNote("");
-              setError("");
-              setStatus("ok");
+              setBusy(true);
+              try {
+                await addPhoto({ cropId, status, note: note.trim().slice(0, 200), image });
+                setOpen(false);
+                setImage("");
+                setNote("");
+                setError("");
+                setStatus("ok");
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Could not save the photo.");
+              } finally {
+                setBusy(false);
+              }
             }}
           >
             <label className="grid cursor-pointer place-items-center rounded-[20px] border border-dashed border-hairline bg-tint px-4 py-8 text-center">
@@ -378,8 +411,8 @@ export function DiaryScreen() {
                   try {
                     setImage(await compress(file));
                     setError("");
-                  } catch {
-                    setError("Could not read that photo.");
+                  } catch (err) {
+                    setError(err instanceof Error && err.message === "too-large" ? "This photo is too large. Try another one." : "Could not read that photo.");
                   }
                 }}
               />
@@ -395,8 +428,9 @@ export function DiaryScreen() {
                 <Pill key={item.id} active={status === item.id} tone={item.id === "ok" ? "ok" : item.id === "yellow" ? "warn" : item.id === "pests" ? "alert" : "neutral"} onClick={() => setStatus(item.id)}>{item.label}</Pill>
               ))}
             </div>
-            <Field label="Note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Optional" />
-            <Button type="submit">Save entry</Button>
+            <Field label="Note" value={note} maxLength={200} onChange={(event) => setNote(event.target.value)} placeholder="Optional" />
+            <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save entry"}</Button>
+            {!online ? <p className="text-[13px] text-muted">You are offline. The entry uploads when the connection returns.</p> : null}
           </form>
         </Sheet>
       ) : null}
@@ -406,7 +440,7 @@ export function DiaryScreen() {
           <p className="mt-3 text-[15px] font-semibold">{photoStatuses.find((item) => item.id === current.status)?.label}</p>
           {current.note ? <p className="mt-1 text-[13px] text-muted">{current.note}</p> : null}
           <div className="mt-4">
-            <Button variant="danger" onClick={() => { deletePhoto(current.id); setSelected(null); }}>Remove photo</Button>
+            <Button variant="danger" onClick={() => { void deletePhoto(current.id).catch(() => undefined); setSelected(null); }}>Remove photo</Button>
           </div>
         </Sheet>
       ) : null}
