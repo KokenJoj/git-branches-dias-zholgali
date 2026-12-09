@@ -49,7 +49,7 @@ npm run build             # type check + production build
 npm run android:open      # build, copy to the Android project and open Android Studio
 ```
 
-Without `.ev` the app runs in a local demo mode (data in the browser only).
+Without `.env` the app runs in a local demo mode (data in the browser only).
 
 ### Firebase setup
 
