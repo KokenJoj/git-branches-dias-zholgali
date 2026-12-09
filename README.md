@@ -4,7 +4,7 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 
 **Download the Android app:** [GreenWeekend.apk (latest build)](https://github.com/KokenJoj/git-branches-dias-zholgali/releases/download/latest-apk/GreenWeekend.apk) · [all releases](https://github.com/KokenJoj/git-branches-dias-zholgali/releases)
 
-**Demo video:** _link willl be added here (Google Drive)._
+**Demo video:** _link will be added here (Google Drive)._
 
 ## Team
 
