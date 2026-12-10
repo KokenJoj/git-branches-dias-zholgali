@@ -6,6 +6,19 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 
 **Demo video:** _link will be added here (Google Drive)._
 
+**Design (Figma):** [greenweekend — clickable prototype](https://www.figma.com/design/8YptX10PyxABNaa03oBhxT/greenweekend?node-id=0-1) (owner: Basiev David)
+
+> All project work is on the [`greenweekend` branch](https://github.com/KokenJoj/git-branches-dias-zholgali/tree/greenweekend); `main` only holds the first README.
+
+## Documents by week
+
+| Week | What it covers | Where |
+|------|----------------|-------|
+| 1 | Idea, target user, extra feature, features M1–M8, team | [PROJECT_CHARTER.md](docs/PROJECT_CHARTER.md), [Week1_Project_Charter.pdf](Week1_Project_Charter.pdf) |
+| 2 | Figma prototype, logo, colours and font, app diagram, data structure, stack | [Figma](https://www.figma.com/design/8YptX10PyxABNaa03oBhxT/greenweekend?node-id=0-1), [WEEK2_DESIGN.md](docs/WEEK2_DESIGN.md), [logo.svg](docs/design/logo.svg) |
+| 3–4 | App skeleton, Firestore data, login, live dashboard, device control | `app/` (code), [firestore.rules](firestore.rules), [DEFENSE_WEEKS_1-4.md](docs/DEFENSE_WEEKS_1-4.md) |
+| 5–6 | Automation, alerts, history, settings, offline, Plant Guide, APK | `app/` (code), [Releases](https://github.com/KokenJoj/git-branches-dias-zholgali/releases), [DEFENSE_WEEKS_5-6.md](docs/DEFENSE_WEEKS_5-6.md) |
+
 ## Team
 
 | Name | Role |

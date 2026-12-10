@@ -1,6 +1,6 @@
 # GreenWeekend — Week 2: Design
 
-Figma file: `greenweekend` (owner: Basiev David). This document is the part of the design that lives in the repository: style, app diagram, data structure and stack.
+Figma file: [`greenweekend`](https://www.figma.com/design/8YptX10PyxABNaa03oBhxT/greenweekend?node-id=0-1) (owner: Basiev David). This document is the part of the design that lives in the repository: style, app diagram, data structure and stack.
 
 ## 1. Style
 
