@@ -4,8 +4,6 @@ GreenWeekend helps weekend dacha owners keep their greenhouse healthy between Fr
 
 **Download the Android app:** [GreenWeekend.apk (latest build)](https://github.com/KokenJoj/git-branches-dias-zholgali/releases/download/latest-apk/GreenWeekend.apk) · [all releases](https://github.com/KokenJoj/git-branches-dias-zholgali/releases)
 
-**Demo video:** _link will be added here (Google Drive)._
-
 **Design (Figma):** [greenweekend — clickable prototype](https://www.figma.com/design/8YptX10PyxABNaa03oBhxT/greenweekend?node-id=0-1) (owner: Basiev David)
 
 [![All Figma screens and the design system](docs/design/figma-overview.png)](docs/WEEK2_DESIGN.md#2-screens)
