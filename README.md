@@ -1,6 +1,6 @@
 # GreenWeekend
 
-GreenWeekend helps week dacha owners keep their greenhouse healthy between Friday and Sunday visits.
+GreenWeekend helps weekend dacha owners keep their greenhouse healthy between Friday and Sunday visits.
 
 **Download the Android app:** [GreenWeekend.apk (latest build)](https://github.com/KokenJoj/git-branches-dias-zholgali/releases/download/latest-apk/GreenWeekend.apk) · [all releases](https://github.com/KokenJoj/git-branches-dias-zholgali/releases)
 
@@ -8,7 +8,7 @@ GreenWeekend helps week dacha owners keep their greenhouse healthy between Frida
 
 **Design (Figma):** [greenweekend — clickable prototype](https://www.figma.com/design/8YptX10PyxABNaa03oBhxT/greenweekend?node-id=0-1) (owner: Basiev David)
 
-> All project work is on the [`greenweekend` branch](https://github.com/KokenJoj/git-branches-dias-zholgali/tree/greenweekend); `main` only holds the first README.
+> Branches: `main` and [`greenweekend`](https://github.com/KokenJoj/git-branches-dias-zholgali/tree/greenweekend) hold the same project. The team works on `greenweekend`, and every push to it builds a new APK.
 
 ## Documents by week
 
@@ -105,7 +105,7 @@ Open Firestore → `greenhouses` → your user id and edit fields by hand, for e
 - Photos are stored inside the greenhouse document (Firestore allows 1 MiB per document): each photo is reduced to 800 px JPEG, at most about 80 KB, and the diary keeps 6 photos.
 - One account = one greenhouse. Family members share an account to see the same greenhouse.
 - Readings come from the database (test data and console edits); there are no real sensors in this project.
-- The APK is a debug build (not signed for Google Play App).
+- The APK is a debug build (not signed for Google Play).
 
 ## Structure
 
