@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Forest, the GreenWeekend brand colour. -->
+    <color name="ic_launcher_background">#1F4E3D</color>
+    <color name="gw_canvas">#F5F5F2</color>
+</resources>
