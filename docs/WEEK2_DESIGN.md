@@ -15,6 +15,7 @@ Figma file: [`greenweekend`](https://www.figma.com/design/8YptX10PyxABNaa03oBhxT
 | OK green | `#2D6A4F` | "Saved", values inside the normal range. |
 | Charcoal / Muted | `#18181B` / `#6B7280` | Main text / secondary text. |
 
+- **Five main colours:** Forest, Soft Mint, Canvas, Terracotta, Amber. OK green, Charcoal and Muted are status and text colours (the course asks for 3–5 colours; the Figma design system lists all eight as tokens).
 - Font: **Plus Jakarta Sans** 500/600/700 with tabular numbers, so readings do not jump when they change.
 - Radii: cards 20, inputs and small cards 12, pills 999. Spacing scale 4/8/12/16/20/24.
 - Tone of text: short sentences for beginners ("Soil is dry: 20 %. Water until it recovers, then stop."), no jargon.
@@ -23,7 +24,9 @@ Our user is a family that visits the dacha on weekends and is not a farmer. The 
 
 ## 2. Screens
 
-Login / Sign up, Pair greenhouse (code `DW-12`), Home (dashboard), Sensor detail, Controls, Automatic rules, History (charts), Alerts, Settings, Plant guide, Crop detail, Season calendar, Reminders, Harvest calculator, Photo diary, Add entry, Offline state.
+![Figma file: Frame 3 with all the screens, and the GreenWeekend Design System UI Kit next to it](design/figma-overview.png)
+
+The Figma file has more than 30 screens in *Frame 3* (main screens, sign-in and create-account, empty states, one page for each crop). Next to it is the *GreenWeekend Design System UI Kit*: colour tokens, typography scale, spacing, grid and radii, cards and components. Main screens: Login / Sign up, Pair greenhouse (code `DW-12`), Home (dashboard), Sensor detail, Controls, Automatic rules, History (charts), Alerts, Settings, Plant guide, Crop detail, Season calendar, Reminders, Harvest calculator, Photo diary, Add entry, Offline state.
 
 Key scenarios in the prototype:
 1. Sign in → Home shows the four readings and their state.
