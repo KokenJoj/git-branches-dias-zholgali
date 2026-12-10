@@ -20,8 +20,8 @@ _The picture above is a screenshot of the Figma file: 30+ screens plus the desig
 |------|----------------|-------|
 | 1 | Idea, target user, extra feature, features M1–M8, team | [PROJECT_CHARTER.md](docs/PROJECT_CHARTER.md), [Week1_Project_Charter.pdf](Week1_Project_Charter.pdf) |
 | 2 | Figma prototype, logo, colours and font, app diagram, data structure, stack | [Figma](https://www.figma.com/design/8YptX10PyxABNaa03oBhxT/greenweekend?node-id=0-1), [WEEK2_DESIGN.md](docs/WEEK2_DESIGN.md), [logo.svg](docs/design/logo.svg) |
-| 3–4 | App skeleton, Firestore data, login, live dashboard, device control | `app/` (code), [firestore.rules](firestore.rules), [DEFENSE_WEEKS_1-4.md](docs/DEFENSE_WEEKS_1-4.md) |
-| 5–6 | Automation, alerts, history, settings, offline, Plant Guide, APK | `app/` (code), [Releases](https://github.com/KokenJoj/git-branches-dias-zholgali/releases), [DEFENSE_WEEKS_5-6.md](docs/DEFENSE_WEEKS_5-6.md) |
+| 3–4 | App skeleton, Firestore data, login, live dashboard, device control | `app/` (code), [firestore.rules](firestore.rules) |
+| 5–6 | Automation, alerts, history, settings, offline, Plant Guide, APK | `app/` (code), [Releases](https://github.com/KokenJoj/git-branches-dias-zholgali/releases) |
 
 ## Team
 
@@ -121,4 +121,4 @@ Open Firestore → `greenhouses` → your user id and edit fields by hand, for e
 - `app/src/store/useStore.ts` — app state; runs automation on every snapshot
 - `app/android` — Android project (Capacitor)
 - `firestore.rules`, `firebase.json` — security rules and Firebase settings
-- `docs/` — [charter](docs/PROJECT_CHARTER.md), [week 2 design](docs/WEEK2_DESIGN.md), [logo](docs/design/logo.svg), defense notes for [weeks 1–4](docs/DEFENSE_WEEKS_1-4.md) and [weeks 5–6](docs/DEFENSE_WEEKS_5-6.md)
+- `docs/` — [charter](docs/PROJECT_CHARTER.md), [week 2 design](docs/WEEK2_DESIGN.md), [logo](docs/design/logo.svg), [Figma screenshot](docs/design/figma-overview.png)
