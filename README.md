@@ -8,6 +8,10 @@ GreenWeekend helps weekend dacha owners keep their greenhouse healthy between Fr
 
 **Design (Figma):** [greenweekend — clickable prototype](https://www.figma.com/design/8YptX10PyxABNaa03oBhxT/greenweekend?node-id=0-1) (owner: Basiev David)
 
+[![All Figma screens and the design system](docs/design/figma-overview.png)](docs/WEEK2_DESIGN.md#2-screens)
+
+_The picture above is a screenshot of the Figma file: 30+ screens plus the design system. It is stored in the repository, so the design is in Git even if the Figma link is closed._
+
 > Branches: `main` and [`greenweekend`](https://github.com/KokenJoj/git-branches-dias-zholgali/tree/greenweekend) hold the same project. The team works on `greenweekend`, and every push to it builds a new APK.
 
 ## Documents by week
